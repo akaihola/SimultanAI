@@ -13,6 +13,8 @@
   ffmpeg cannot do it alone: the `segment` muxer opens a new POST per segment but drops `-headers`, so no token.\
   The proxy also re-chunks the body into pieces of any length: `Translator.push()` sends only whole PCM16 samples, an odd piece made Gemini close with 1007 every few seconds (audio and subtitles freezing, never seen locally).\
   Without a timeout an unplugged cable is never detected (a dead TCP connection sends no FIN) and provider sessions stay open and billed for hours: so the server drops the POST after `INGEST_IDLE_MS` without receiving bytes, and the sessions close after the grace.
+- `client/standalone.sh` runs server, page, tunnel and microphone on one PC and is the only client script that reads the root `.env`.\
+  `set -m` on purpose: each background job gets its own process group, so ctrl-C stops only the microphone and the server lives 17 s more to drain the last sentence; without it the server dies with ffmpeg and the last sentence is never translated.
 - `TARGET_LANGS` on the server is the only source of languages.\
   The page reads them from `GET /info` through the Next route handler (server side, bearer `INFO_TOKEN`); the browser talks to the server only via WebSocket, so no CORS. Never hardcode languages in `web/`.
 - `GET /health` answers only `ok`/`unavailable`, the data lives in `/info`.\

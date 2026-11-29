@@ -123,6 +123,7 @@ client/send.sh openai http://localhost:8000/ingest <token> :1 # live from the mi
 ```
 
 The client scripts take everything from arguments: the provider (the same `PROVIDER` as the server: it picks the sample rate ffmpeg produces the audio at, table in `client/_common.sh`), the ingest URL, the same token as `INGEST_TOKEN` on the server, and the device. They read neither environment variables nor the `.env`.  
+The exception is `client/standalone.sh`, which runs server, page and microphone together on one PC, see [Deploy](#deploy).  
 `send.sh` splits the stream into consecutive POSTs of at most 4 minutes, on every host:
 
 - **it works behind any proxy**: some cut long requests (Railway closes any request body after 5 minutes), others do not, and the same script works on both without settings to remember
@@ -170,6 +171,9 @@ For a step-by-step deploy guide see [Railway for the server side](docs/Railway.m
 
 Then on the PC with ffmpeg: `client/send.sh <provider> https://<server host>/ingest <token> :1`.  
 In production the ingest URL must start with `https://`, otherwise the token travels in the clear.
+
+Without a container host, `client/standalone.sh` runs the server, the page and the microphone on the event PC itself and a tunnel publishes them: the system is online, and billed, only while the script runs.  
+See [Everything on one PC](docs/Standalone.md) for the steps with a Cloudflare Tunnel.
 
 ### Languages
 
