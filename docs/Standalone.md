@@ -3,7 +3,7 @@
 This document describes how to run the server, the example web page and the microphone on the event PC itself and publish them through a tunnel, step by step.
 
 No container host is involved: the system is online only while `client/standalone.sh` runs, and the provider bills only in that time.  
-The steps use a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and were tested on Linux only, not on macOS or Windows; any tunnel or reverse proxy that offers HTTPS and path routing works the same way.
+The steps use a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) and, with the routes in the dashboard, were tested on Linux only, not on macOS or Windows; any tunnel or reverse proxy that offers HTTPS and path routing works the same way.
 
 ## Prerequisites
 
@@ -12,6 +12,10 @@ Node 24, ffmpeg, `dd` and `curl` on the PC, the API key of the chosen provider a
 All the listeners' audio leaves through the PC's connection, about 32 kbit/s each: size the uplink on the audience.
 
 ## 1. Tunnel
+
+The routes of the tunnel live either in the Cloudflare dashboard or in a file on the PC: follow **one** of the two, with a hostname no other tunnel or DNS record of the account uses, otherwise the DNS record cannot be created.
+
+### Routes in the dashboard
 
 In the Cloudflare dashboard: *Networking* → *Tunnels* → **Create Tunnel**, enter a name, **Create Tunnel**.
 
@@ -32,6 +36,21 @@ The first one sends the listeners' WebSocket and the page's own `/info` call to 
 
 The dashboard changes often: these are the names as of 29 November 2026.
 
+### Routes in a file
+
+Create the tunnel from the command line instead:
+
+```bash
+cloudflared tunnel login                              # authorizes the domain in the browser
+cloudflared tunnel create <name>                      # prints the tunnel id and writes its credentials file
+cloudflared tunnel route dns <name> <public host>     # DNS record for the hostname
+```
+
+Copy [`client/cloudflared.example.yml`](../client/cloudflared.example.yml) outside the repository and fill in the tunnel id, the absolute path of the credentials file that `create` printed, and the hostname: the routes are the two of the table above.  
+`cloudflared tunnel --config <file> ingress rule https://<public host>/listen` tells which route a URL takes, without connecting.
+
+Only the file was checked, this way, with `cloudflared` 2026.10.3: the DNS record, the start of such a tunnel and the WebSocket through it were not tested.
+
 ## 2. Configuration
 
 In the root `.env` (see `.env.example`) set, besides the provider key and the three secrets:
@@ -49,6 +68,8 @@ If `PORT` is not 8000, use the same value in the first route.
 client/list-devices.sh                                                      # find the microphone
 client/standalone.sh <device> -- cloudflared tunnel run --token-file <file> # everything, until ctrl-C
 ```
+
+With the routes in a file the last command is `client/standalone.sh <device> -- cloudflared tunnel --config <file> run`.
 
 The script installs the dependencies if missing, builds the page, starts the server and the page, runs what follows `--` as the tunnel, waits for `GET /health` and then streams the microphone with `client/send.sh`.  
 It reads `PROVIDER`, `PORT` and `INGEST_TOKEN` from the root `.env`.  

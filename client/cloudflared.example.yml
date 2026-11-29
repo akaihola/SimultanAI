@@ -1,0 +1,15 @@
+# Routes of the tunnel for client/standalone.sh, kept in a file instead of the Cloudflare dashboard (docs/Standalone.md).
+# Copy it outside the repository, replace the <placeholders> and pass it to cloudflared with --config.
+# credentials-file: the absolute path that cloudflared tunnel create printed
+tunnel: <tunnel id>
+credentials-file: <path>/<tunnel id>.json
+
+# First match wins: the server's two public paths first, everything else goes to the page.
+# /ingest is missing on purpose, the microphone reaches the server on localhost
+ingress:
+  - hostname: <public host>
+    path: ^/(listen|info)$
+    service: http://localhost:8000
+  - hostname: <public host>
+    service: http://localhost:3000
+  - service: http_status:404
