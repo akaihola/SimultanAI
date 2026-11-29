@@ -11,7 +11,9 @@ export class FakeSocket extends EventEmitter {
   closed = false;
   closeCode: number | undefined;
   terminated = false;
+  pings = 0;
   send(data: string | Uint8Array): void { this.sent.push(data); }
+  ping(): void { this.pings++; }
   close(code?: number): void { this.closed = true; this.closeCode = code; this.readyState = WebSocket.CLOSED; }
   terminate(): void { this.terminated = true; this.readyState = WebSocket.CLOSED; }
   // Simulate the provider closing the connection
