@@ -19,6 +19,8 @@
   The provider probe is a free `models.get`: never open a session or send content, realtime sessions are billed per minute even in silence.
 - `NEXT_PUBLIC_SERVER_URL`: without the prefix it is `undefined` in the browser with no errors, and it is inlined at build time (changing it = new build).\
   Next reads only `web/.env*`, so `web/next.config.mjs` loads the root `.env`; variables already in the environment (Vercel) win.
+- On Cloudflare Workers (`docs/Cloudflare.md`) `INFO_TOKEN` and `LISTEN_SECRET` are Worker secrets (`wrangler secret put`), never build variables.\
+  The OpenNext adapter embeds the values of the `web/.env*` files in the Worker code: deploy from a checkout without them.
 - The server is not compiled: Node 24 runs the `.ts` files directly, ignoring types.\
   Checks are done only by `npm run verify` in `server/` (types, lint, tests) and `npm run check` in `web/` (types), both must be green before finishing.\
   `.claude/` (Stop hook `hooks/verify.sh` wired in `settings.json`) is Claude Code-only and enforces this automatically; other agents ignore it and must run both commands themselves.\

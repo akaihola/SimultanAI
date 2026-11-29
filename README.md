@@ -166,7 +166,7 @@ It needs:
 - healthcheck on `GET /health`: 200 only if the provider key and model respond too (free check, no session opened)
 
 The repository is a monorepo: `server/` and `web/` are deployed as two separate services, each with its own root directory, so a push that touches only one of them rebuilds only that one.  
-For a step-by-step deploy guide see [Railway for the server side](docs/Railway.md) and [Vercel for the web side](docs/Vercel.md).
+For a step-by-step deploy guide see [Railway for the server side](docs/Railway.md) and [Vercel](docs/Vercel.md) or [Cloudflare Workers](docs/Cloudflare.md) for the web side.
 
 Then on the PC with ffmpeg: `client/send.sh <provider> https://<server host>/ingest <token> :1`.  
 In production the ingest URL must start with `https://`, otherwise the token travels in the clear.
