@@ -193,6 +193,7 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 await broadcast.init(LANGS); // one Opus encoder per language, the codec loads asynchronously
+setInterval(broadcast.ping, broadcast.PING_INTERVAL_MS).unref(); // must not keep the process alive by itself
 server.listen(PORT, () => {
   console.log(`listening on :${PORT}, provider ${provider.name} (${provider.model}), languages ${LANGS.join(',')}`);
 });

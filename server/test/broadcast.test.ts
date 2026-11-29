@@ -46,3 +46,16 @@ test('broadcast: a listener that does not drain its socket is closed with 4002',
   assert.equal(broadcast.counts().es, 1);
   ok.emit('close');
 });
+
+test('broadcast: ping reaches every open listener, in every room', () => {
+  const a = new FakeSocket(), b = new FakeSocket(), dead = new FakeSocket(), c = new FakeSocket();
+  broadcast.join('it', a as never);
+  broadcast.join('fr', b as never);
+  broadcast.join('fr', dead as never);
+  broadcast.join('fr', c as never); // after the closed one: the loop must not stop there
+  dead.readyState = WebSocket.CLOSED;
+  broadcast.ping();
+  assert.deepEqual([a.pings, b.pings, dead.pings, c.pings], [1, 1, 0, 1]);
+  assert.equal(a.sent.length + b.sent.length + c.sent.length, 0); // a protocol ping, not a message the page would have to handle
+  a.emit('close'); b.emit('close'); dead.emit('close'); c.emit('close');
+});

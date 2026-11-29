@@ -6,6 +6,10 @@ import { createOpusStream, type OpusStream } from './opus.ts';
 // closed, otherwise everything it cannot drain piles up in the server's RAM
 export const MAX_BUFFERED_BYTES = 128 * 1024;
 
+// A proxy in front may close a WebSocket that stays silent, and without ingest nothing is sent:
+// index.ts calls ping() this often, the browser answers by itself
+export const PING_INTERVAL_MS = 30_000;
+
 const rooms = new Map<string, Set<WebSocket>>(); // lang -> listeners
 const encoders = new Map<string, OpusStream>(); // lang -> outbound encoder shared by its listeners
 
@@ -44,6 +48,12 @@ export function text(lang: string, obj: object): void {
 
 export function textAll(obj: object): void {
   for (const lang of rooms.keys()) text(lang, obj);
+}
+
+export function ping(): void {
+  for (const set of rooms.values()) {
+    for (const ws of set) if (ws.readyState === WebSocket.OPEN) ws.ping();
+  }
 }
 
 export function counts(): Record<string, number> {
