@@ -4,5 +4,8 @@ node_modules/
 .DS_Store
 web/.next/
 web/.vercel/
+web/.open-next/
+web/.wrangler/
+web/.dev.vars*
 web/next-env.d.ts
 web/tsconfig.tsbuildinfo
